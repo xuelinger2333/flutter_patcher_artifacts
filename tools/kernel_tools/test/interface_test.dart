@@ -608,15 +608,33 @@ void main() {
       'indexableMember',
     );
   });
-  test('scanned packages are walked but stay host targets', () {
+  test('free packages are listed for what the application uses of them', () {
     final uri = Uri.parse('file:///fixture.dart');
     final hostLib = library('package:flutter/widgets.dart');
     final hostMember = method('build', isStatic: true);
     hostLib.addProcedure(hostMember);
     final freeLib = library('package:get/get.dart');
     final freeMember = method('find', isStatic: true);
-    freeMember.function.body = ExpressionStatement(
-      StaticInvocation(hostMember, Arguments(kernelList(<Expression>[]))),
+    // What one free package uses of another, and of itself.
+    final otherLib = library('package:meta/meta.dart');
+    final otherMember = method('internal', isStatic: true);
+    otherLib.addProcedure(otherMember);
+    // Every free library is walked alike, whichever came before it.
+    final lastLib = library('package:meta/last.dart');
+    final lastMember = method('last', isStatic: true);
+    lastMember.function.body = ExpressionStatement(
+      StaticInvocation(otherMember, Arguments(kernelList(<Expression>[]))),
+    );
+    lastLib.addProcedure(lastMember);
+    final unused = method('unused', isStatic: true);
+    freeLib.addProcedure(unused);
+    freeMember.function.body = Block(
+      kernelList(<Statement>[
+        for (final target in [hostMember, otherMember, unused])
+          ExpressionStatement(
+            StaticInvocation(target, Arguments(kernelList(<Expression>[]))),
+          ),
+      ]),
     );
     freeLib.addProcedure(freeMember);
     final appLib = library('package:app/main.dart');
@@ -625,19 +643,96 @@ void main() {
       StaticInvocation(freeMember, Arguments(kernelList(<Expression>[]))),
     );
     appLib.addProcedure(main);
-    final c = Component(libraries: [appLib, freeLib, hostLib]);
-    final rows = extractSurface(c, {'app'}, scan: {'get'})
+    final c = Component(
+      libraries: [appLib, freeLib, otherLib, lastLib, hostLib],
+    );
+    final rows = extractSurface(c, {'app'}, scan: {'get', 'meta'})
         .interface
         .rows('callable');
     check(
-      rows.any((r) => r['library'] == 'package:get/get.dart'),
+      rows.any(
+        (r) => r['library'] == 'package:get/get.dart' && r['member'] == 'find',
+      ),
       'lean patches call the host copy of a free package',
+    );
+    check(
+      !rows.any(
+        (r) =>
+            r['library'] == 'package:meta/meta.dart' || r['member'] == 'unused',
+      ),
+      'what free packages use of each other comes with a whole patch',
     );
     check(
       rows.any((r) => r['library'] == 'package:flutter/widgets.dart'),
       'whole patches carry the free package, whose calls are covered',
     );
     check(uri.scheme == 'file', 'fixture');
+  });
+  test('a torn-off constructor is listed like a called one', () {
+    final uri = Uri.parse('file:///fixture.dart');
+    final freeLib = library('package:api/api.dart');
+    Constructor constructor(String name) => Constructor(
+      FunctionNode(EmptyStatement()),
+      name: Name(name),
+      fileUri: uri,
+    );
+    final folded = constructor(''), written = constructor('named');
+    final factory = Procedure(
+      Name('of'),
+      ProcedureKind.Factory,
+      FunctionNode(EmptyStatement()),
+      isStatic: true,
+      fileUri: uri,
+    );
+    freeLib.addClass(
+      Class(name: 'Api', fileUri: uri)
+        ..addConstructor(folded)
+        ..addConstructor(written)
+        ..addProcedure(factory),
+    );
+    final appLib = library('package:app/main.dart');
+    final main = method('main', isStatic: true);
+    main.function.body = Block(
+      kernelList(<Statement>[
+        // `Api.new` as constant evaluation leaves it, and as written.
+        ExpressionStatement(
+          ConstantExpression(ConstructorTearOffConstant(folded)),
+        ),
+        ExpressionStatement(ConstructorTearOff(written)),
+        // Inside a record constant: `const (Api.of,)`.
+        ExpressionStatement(
+          ConstantExpression(
+            RecordConstant(
+              kernelList(<Constant>[RedirectingFactoryTearOffConstant(factory)]),
+              const {},
+              RecordType(
+                kernelList(const <DartType>[DynamicType()]),
+                kernelList(const <NamedType>[]),
+                Nullability.nonNullable,
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+    appLib.addProcedure(main);
+    final surface = extractSurface(
+      Component(libraries: [appLib, freeLib]),
+      {'app'},
+      scan: {'api'},
+    ).interface;
+    final members = {
+      for (final r in surface.rows('callable'))
+        if (r['class'] == 'Api') r['member'],
+    };
+    check(
+      members.containsAll({memberName(folded), memberName(written), 'of'}),
+      'torn-off constructors and factories are callable: $members',
+    );
+    check(
+      surface.rows('can-be-used-as-type').any((r) => r['class'] == 'Api'),
+      'their class is a type the patch names',
+    );
   });
   test('a member name several members share is listed by its class', () {
     final uri = Uri.parse('file:///fixture.dart');

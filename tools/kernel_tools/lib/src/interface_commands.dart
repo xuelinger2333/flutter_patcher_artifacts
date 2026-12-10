@@ -231,7 +231,9 @@ Future<Map<String, Object?>> interfaceCommand(
     );
     target.parent.createSync(recursive: true);
     target.writeAsStringSync(
-      '${const JsonEncoder.withIndent('  ').convert(detail)}\n',
+      // One line: nothing reads this file by eye, and a large application
+      // lists hundreds of thousands of rows.
+      '${jsonEncode(detail)}\n',
       flush: true,
     );
   }

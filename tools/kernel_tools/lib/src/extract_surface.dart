@@ -4,7 +4,9 @@ import 'interface_document.dart';
 import 'interface_rows.dart';
 
 class _Collector extends RecursiveVisitor {
-  final Set<String> ownPackages;
+  /// The packages whose libraries are never targets: the patch's own, plus
+  /// the free packages while one of their libraries is walked.
+  Set<String> ownPackages;
 
   // library uri -> container name ('::' for top level) -> member keys
   final Map<String, Map<String, Set<String>>> callable = {};
@@ -212,6 +214,21 @@ class _Collector extends RecursiveVisitor {
     super.visitStaticTearOff(node);
   }
 
+  // `Foo.new` and `Foo.named`, where constant evaluation left them in place.
+  @override
+  void visitConstructorTearOff(ConstructorTearOff node) {
+    _addMember(callable, node.target);
+    _addClass(canBeUsedAsType, node.target.enclosingClass);
+    super.visitConstructorTearOff(node);
+  }
+
+  @override
+  void visitRedirectingFactoryTearOff(RedirectingFactoryTearOff node) {
+    _addMember(callable, node.target);
+    _addClass(canBeUsedAsType, node.target.enclosingClass);
+    super.visitRedirectingFactoryTearOff(node);
+  }
+
   @override
   void visitConstructorInvocation(ConstructorInvocation node) {
     _addMember(callable, node.target);
@@ -294,6 +311,17 @@ class _Collector extends RecursiveVisitor {
       c.type.accept(this);
     } else if (c is StaticTearOffConstant) {
       _addMember(callable, c.target);
+    } else if (c is ConstructorTearOffConstant) {
+      // `Foo.new`: the patch validator asks for the constructor, as it does
+      // for a call.
+      _addMember(callable, c.target);
+      _addClass(canBeUsedAsType, c.target.enclosingClass);
+    } else if (c is RedirectingFactoryTearOffConstant) {
+      _addMember(callable, c.target);
+      _addClass(canBeUsedAsType, c.target.enclosingClass);
+    } else if (c is TypedefTearOffConstant) {
+      for (final t in c.types) t.accept(this);
+      _visitConstant(c.tearOffConstant, seen);
     } else if (c is ListConstant) {
       for (final e in c.entries) _visitConstant(e, seen);
     } else if (c is SetConstant) {
@@ -305,6 +333,10 @@ class _Collector extends RecursiveVisitor {
       }
     } else if (c is InstantiationConstant) {
       _visitConstant(c.tearOffConstant, seen);
+      for (final t in c.types) t.accept(this);
+    } else if (c is RecordConstant) {
+      for (final e in c.positional) _visitConstant(e, seen);
+      for (final e in c.named.values) _visitConstant(e, seen);
     }
   }
 
@@ -481,10 +513,13 @@ void _pinnedRows(Component component, Set<String> pinned, InterfaceDocument doc)
 }
 
 /// [own] packages are the patch's: their libraries are walked and never
-/// recorded as targets. [scan] packages are walked too but stay host targets:
-/// a whole-tier patch carries them (so their references must be covered),
-/// while a lean patch keeps using the host's copies. [pinned] packages are
-/// the host's for good and are listed whole ([_pinnedRows]).
+/// recorded as targets. [scan] packages are the free ones. A lean patch calls
+/// the host's copies of them, so what [own] uses of them is listed. A
+/// whole-tier patch carries them, so their libraries are walked too, for what
+/// they use of the rest of the host. What they use of each other comes with
+/// that patch and is not listed: the host would keep nearly all of every free
+/// package for it. [pinned] packages are the host's for good and are listed
+/// whole ([_pinnedRows]).
 Surface extractSurface(
   Component component,
   Set<String> own, {
@@ -501,6 +536,7 @@ Surface extractSurface(
   for (final lib in component.libraries) {
     if (!walk(lib)) continue;
     walked++;
+    collector.ownPackages = isOwnLibrary(lib, own) ? own : {...own, ...scan};
     lib.accept(collector);
     for (final cls in lib.classes) {
       for (final sup in cls.supers) {
@@ -606,6 +642,7 @@ Surface extractSurface(
     }
   }
   if (walked == 0) throw StateError('No libraries match --own');
+  collector.ownPackages = own;
   final doc = InterfaceDocument();
   void classes(String section, Map<String, Set<String>> entries) {
     for (final lib in entries.entries) {

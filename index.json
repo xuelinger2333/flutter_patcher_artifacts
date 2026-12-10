@@ -4,7 +4,7 @@
       "current": {
         "engine": "engine-3.47.0-6d7636a1",
         "engine-ios": "engine-ios-3.47.0-39c27ae3",
-        "tools": "tools-3.47.0-2e64d511"
+        "tools": "tools-3.47.0-4e00a38c"
       },
       "releases": {
         "engine-3.47.0-6d7636a1": {
@@ -35,6 +35,10 @@
           "kind": "tools",
           "manifest_sha256": "61c00ccc994a2d1c464d4f26cbe568dc33d07a25bcdbba397f237becfead4169"
         },
+        "tools-3.47.0-4e00a38c": {
+          "kind": "tools",
+          "manifest_sha256": "3fc9a38d3466fc5a06fbc961d691b6c1afdeaa00e178dad25e595d8ca3e5b251"
+        },
         "tools-3.47.0-ad6db3ea": {
           "kind": "tools",
           "manifest_sha256": "232bdb7e8ca0aaaf3090e0673ea918406145ec1464bb1c0e22127c4a5c38a8f5",
@@ -55,7 +59,7 @@
       "current": {
         "engine": "engine-3.47.1-1cf62108",
         "engine-ios": "engine-ios-3.47.1-f8e3fde2",
-        "tools": "tools-3.47.1-ff32b16d"
+        "tools": "tools-3.47.1-4df75015"
       },
       "releases": {
         "engine-3.47.1-07a17f82": {
@@ -84,6 +88,10 @@
           "manifest_sha256": "3e12ad381cf2f533e0b38aa8acbc5bc9b0e27cf7f9101f145181b61b98694c21",
           "replaced_by": "tools-3.47.1-ff32b16d"
         },
+        "tools-3.47.1-4df75015": {
+          "kind": "tools",
+          "manifest_sha256": "1bd652677830d92f232a2288a3ad3cd3131a5f954dff37ec941b090fd4a3a32a"
+        },
         "tools-3.47.1-9849f3ed": {
           "kind": "tools",
           "manifest_sha256": "7072611b62ffdd9b2021eeea4a008fc02a3aaeb73d079afbce5ca60ab8dd2175"
@@ -106,7 +114,7 @@
       "current": {
         "engine": "engine-3.47.2-9f9b8fc1",
         "engine-ios": "engine-ios-3.47.2-0ce30b06",
-        "tools": "tools-3.47.2-6f1bbe2c"
+        "tools": "tools-3.47.2-7cf31f1c"
       },
       "releases": {
         "engine-3.47.2-9932cedd": {
@@ -147,6 +155,10 @@
           "kind": "tools",
           "manifest_sha256": "7e5cac4b532269fadaefae405db396254cb1f7b27f39b0a71ed8902cec83bd18"
         },
+        "tools-3.47.2-7cf31f1c": {
+          "kind": "tools",
+          "manifest_sha256": "c51d4400b5734516af5fd0b17c0ec83e2d64013a8846a312dd8143af9f058b52"
+        },
         "tools-3.47.2-85373eb2": {
           "kind": "tools",
           "manifest_sha256": "e68190206e390e7f9065ed6471f4360fadc0ff10da03c1cad2c07bd1efa81929"
@@ -157,7 +169,7 @@
       "current": {
         "engine": "engine-3.47.3-5ffa4e1b",
         "engine-ios": "engine-ios-3.47.3-feee5223",
-        "tools": "tools-3.47.3-2eebbc8b"
+        "tools": "tools-3.47.3-6b61ebd4"
       },
       "releases": {
         "engine-3.47.3-39e4d2ab": {
@@ -185,6 +197,10 @@
           "kind": "tools",
           "manifest_sha256": "d9f896933150967d39a85177440cc60f8f133274a210879e254611e0075c8cd5"
         },
+        "tools-3.47.3-6b61ebd4": {
+          "kind": "tools",
+          "manifest_sha256": "f47c5fd1f5ce0b91553825b0046ced1bcd7c8d5c2f1447b3a211eccd0bffbd2b"
+        },
         "tools-3.47.3-6ee78549": {
           "kind": "tools",
           "manifest_sha256": "e91567bbc4f0d8eec909b1bbd2e3ac4c30962eaebd5a953c124a5809126ce1f1"
@@ -208,7 +224,7 @@
       "current": {
         "engine": "engine-3.47.4-3198ba32",
         "engine-ios": "engine-ios-3.47.4-f020b73f",
-        "tools": "tools-3.47.4-ff5bacc5"
+        "tools": "tools-3.47.4-cc364cdc"
       },
       "releases": {
         "engine-3.47.4-19f86106": {
@@ -245,6 +261,10 @@
           "manifest_sha256": "78ec05fef1f3d508d65aa8d98c1615b3c85ccbafce4927c92ef4f98b8da08209",
           "replaced_by": "tools-3.47.4-ff5bacc5"
         },
+        "tools-3.47.4-cc364cdc": {
+          "kind": "tools",
+          "manifest_sha256": "5de2645a20f57779c3748e801a9ebfed5fc39e2f2d354266fe1fac55004cbb44"
+        },
         "tools-3.47.4-e90b47c5": {
           "kind": "tools",
           "manifest_sha256": "aa9c4a32e525a937d0a616a047501c8aa3fe358d14b422cf98258177491045ee"
@@ -259,7 +279,7 @@
       "current": {
         "engine": "engine-3.47.5-c21d57b1",
         "engine-ios": "engine-ios-3.47.5-e4bc6cef",
-        "tools": "tools-3.47.5-e687e1ba"
+        "tools": "tools-3.47.5-90619606"
       },
       "releases": {
         "engine-3.47.5-506f6dd9": {
@@ -292,6 +312,10 @@
           "kind": "tools",
           "manifest_sha256": "7b20087da70615e3d5283ab70caef2d0551fa40479039fe9de8380437ff772b3"
         },
+        "tools-3.47.5-90619606": {
+          "kind": "tools",
+          "manifest_sha256": "f727b16ff4c2d9fe6172b5bc6c3a75b59745e3f1883e4a093a4d2dd39e78a558"
+        },
         "tools-3.47.5-cfa40070": {
           "kind": "tools",
           "manifest_sha256": "1df781236450ca21baee1eaaee9cc917d7d856807978c479893b6604847573e8"
@@ -310,7 +334,7 @@
       "current": {
         "engine": "engine-3.47.6-aedb6ba1",
         "engine-ios": "engine-ios-3.47.6-aa6732cc",
-        "tools": "tools-3.47.6-98fc6b50"
+        "tools": "tools-3.47.6-c9fab04f"
       },
       "releases": {
         "engine-3.47.6-6438fd9c": {
@@ -350,6 +374,10 @@
           "kind": "tools",
           "manifest_sha256": "ae91b785dec760d639aab997345e3a108cbfc3cfe82b67fcb4cfbda6b4535fc7"
         },
+        "tools-3.47.6-c9fab04f": {
+          "kind": "tools",
+          "manifest_sha256": "b6b984bc70d6c2ba2964c421b585396f789e6a9d8e28e23bd975d06699f3d0c9"
+        },
         "tools-3.47.6-f4cf5bf8": {
           "kind": "tools",
           "manifest_sha256": "4bbea753f2cf660ff5ea8f9cae2a83807fd795d0e91709c689cb1cf008cd638c",
@@ -361,7 +389,7 @@
       "current": {
         "engine": "engine-3.47.7-3899f940",
         "engine-ios": "engine-ios-3.47.7-997cbeba",
-        "tools": "tools-3.47.7-e964a7c8"
+        "tools": "tools-3.47.7-4a366979"
       },
       "releases": {
         "engine-3.47.7-0c7c8fe7": {
@@ -384,6 +412,10 @@
           "kind": "tools",
           "manifest_sha256": "0c29aad7757f9385157f931e7e1d8367ac39f2da261bb8def720bacd936e8c2b",
           "replaced_by": "tools-3.47.7-cab929c0"
+        },
+        "tools-3.47.7-4a366979": {
+          "kind": "tools",
+          "manifest_sha256": "3928491a1e9d8f3f9e3ff74c63bc2ca8a7ea2df5ef420672ae59af242278a600"
         },
         "tools-3.47.7-9dfb1955": {
           "kind": "tools",
@@ -412,7 +444,7 @@
       "current": {
         "engine": "engine-3.47.8-2d7fbc1f",
         "engine-ios": "engine-ios-3.47.8-a16f2f2f",
-        "tools": "tools-3.47.8-ff6a2e98"
+        "tools": "tools-3.47.8-1217f36d"
       },
       "releases": {
         "engine-3.47.8-2d7fbc1f": {
@@ -430,6 +462,10 @@
         "engine-ios-3.47.8-a16f2f2f": {
           "kind": "engine-ios",
           "manifest_sha256": "61ad75cf82024b894809a22173549237d8f8fd50af19bf62d63ec8a9f4d2bab8"
+        },
+        "tools-3.47.8-1217f36d": {
+          "kind": "tools",
+          "manifest_sha256": "acca09bb66e92a111d46ae241a67aec8898098c027f3d79bc7a839e4de23ca83"
         },
         "tools-3.47.8-14e415cb": {
           "kind": "tools",
@@ -463,7 +499,7 @@
       "current": {
         "engine": "engine-3.47.9-76c07e2a",
         "engine-ios": "engine-ios-3.47.9-03c24bf8",
-        "tools": "tools-3.47.9-25c44941"
+        "tools": "tools-3.47.9-897a7760"
       },
       "releases": {
         "engine-3.47.9-76c07e2a": {
@@ -495,6 +531,10 @@
           "kind": "tools",
           "manifest_sha256": "840f9b57160da2ccfc06d733ab7e45ccffa0f854a9e50d41334491b0ca220f3a"
         },
+        "tools-3.47.9-897a7760": {
+          "kind": "tools",
+          "manifest_sha256": "f2e87f2fcf7b7b030bb1d96f7f02a84d56e96a551f4ff39923b3a65209103052"
+        },
         "tools-3.47.9-a5c45c23": {
           "kind": "tools",
           "manifest_sha256": "6148108c96f8a1f424e0d76dee0248286d439714047360f63369c1bde14fe58d"
@@ -514,7 +554,7 @@
       "current": {
         "engine": "engine-3.50.0-3c70bc0e",
         "engine-ios": "engine-ios-3.50.0-d239d905",
-        "tools": "tools-3.50.0-17fb9d59"
+        "tools": "tools-3.50.0-527e88fb"
       },
       "releases": {
         "engine-3.50.0-24323176": {
@@ -546,6 +586,10 @@
           "kind": "tools",
           "manifest_sha256": "2e3e60b8b7c505a8c9e249941708c313843141deb9ce42480c4c21be53fd45e9",
           "replaced_by": "tools-3.50.0-0052392d"
+        },
+        "tools-3.50.0-527e88fb": {
+          "kind": "tools",
+          "manifest_sha256": "5b3fea1fd3514ca198195be2fcdb55e395922558cf3a12da2e601d29247678fc"
         }
       }
     },
@@ -553,7 +597,7 @@
       "current": {
         "engine": "engine-3.50.1-2d434e13",
         "engine-ios": "engine-ios-3.50.1-726608bb",
-        "tools": "tools-3.50.1-47e29253"
+        "tools": "tools-3.50.1-2494abee"
       },
       "releases": {
         "engine-3.50.1-2d434e13": {
@@ -571,6 +615,10 @@
         "engine-ios-3.50.1-ab674d9d": {
           "kind": "engine-ios",
           "manifest_sha256": "3681d87a45ffa6cf94d98eb5143b7ec92d55062e440ff3bbb19e1ae8f6678182"
+        },
+        "tools-3.50.1-2494abee": {
+          "kind": "tools",
+          "manifest_sha256": "bc8ecc6f0bab0a1f07c81743a5691bc3df22d8b57b6b400ef5d71e9d42352328"
         },
         "tools-3.50.1-47e29253": {
           "kind": "tools",

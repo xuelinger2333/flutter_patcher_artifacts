@@ -58,5 +58,20 @@
     "dart_version": "3.14.0",
     "dart_commit": "fa8c1270c374c1346931583a17c3b7f278d3822d",
     "engine_commit": "4d35714800b9266b6693a58e1225ecd7e9e45ed7"
+  },
+  "3.50.2": {
+    "dart_version": "3.14.2",
+    "dart_commit": "00891b1a251ec6b56a9819c6e2fedad7a9de5372",
+    "engine_commit": "243fd893673d44defeb76ee3f6d310a5f386b419"
+  },
+  "3.50.3": {
+    "dart_version": "3.14.3",
+    "dart_commit": "a1c36d80a694895d4174b7229251261d7d524d2d",
+    "engine_commit": "95122026668d749d712dbdb069255e7385e5029f"
+  },
+  "3.50.4": {
+    "dart_version": "3.14.4",
+    "dart_commit": "d3a238dfe09ec01d7a421364e6bca21e8d677ad3",
+    "engine_commit": "9cd60c2018612c4602571f959abc20236181c996"
   }
 }

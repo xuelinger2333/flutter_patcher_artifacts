@@ -11,6 +11,12 @@ already built keep using the releases their baselines record.
 `index.py add --replace-current <tools tag>...` is for a tools release that
 fixes how patches are compiled: the tools release that was current is marked
 `replaced_by` the new one, and hosts built with it patch with the new one.
+
+`index.py replace <tools tag> <older tag>...` marks older tools releases the
+same way. Link only releases whose hosts were patched with the new tools in a
+test: tools from before 1.1.2 (commit 8aca0a9) list too little of the host for
+the checks of newer ones, which then refuse every patch. A release that is not
+linked keeps working as it did.
 Nothing else in an entry ever changes.
 """
 
@@ -69,6 +75,21 @@ def add(github, index, tag, fetch=download, replace_current=False):
     entry['current'][kind] = tag
 
 
+def replace(index, tag, older):
+    """Hosts built with the tools releases [older] patch with [tag]."""
+    match = TAG.fullmatch(tag)
+    require(match, f'invalid release tag: {tag}')
+    entry = index['flutter'].get(match.group(2), {'current': {}, 'releases': {}})
+    require(entry['current'].get('tools') == tag, f'{tag} is not the current tools release')
+    for old in older:
+        row = entry['releases'].get(old)
+        require(old != tag and row is not None and row['kind'] == 'tools',
+                f'{old} is not an older tools release of the same Flutter version')
+        require('replaced_by' not in row, f'{old} is already replaced')
+    for old in older:
+        entry['releases'][old]['replaced_by'] = tag
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository', default=os.environ.get('GITHUB_REPOSITORY'))
@@ -77,13 +98,19 @@ def main():
     adding.add_argument('--replace-current', action='store_true',
                         help='Tools only: hosts built with the current release patch with this one')
     adding.add_argument('tags', nargs='+')
+    replacing = commands.add_parser('replace')
+    replacing.add_argument('tag', help='The current tools release')
+    replacing.add_argument('older', nargs='+')
     args = parser.parse_args()
     try:
-        github = GitHub(args.repository or '', os.environ.get('GITHUB_TOKEN'))
         index = read_json(INDEX) if INDEX.exists() else {'schema': 1, 'flutter': {}}
         require(index.get('schema') == 1, 'unsupported index schema')
-        for tag in args.tags:
-            add(github, index, tag, replace_current=args.replace_current)
+        if args.command == 'replace':
+            replace(index, args.tag, args.older)
+        else:
+            github = GitHub(args.repository or '', os.environ.get('GITHUB_TOKEN'))
+            for tag in args.tags:
+                add(github, index, tag, replace_current=args.replace_current)
         write_json(INDEX, index)
     except (InvalidArtifact, OSError, ValueError, KeyError, TypeError) as error:
         print(f'INDEX_FAILED: {error}', file=sys.stderr)

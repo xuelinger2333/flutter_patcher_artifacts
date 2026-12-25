@@ -79,6 +79,23 @@ class IndexTests(unittest.TestCase):
         with self.assertRaisesRegex(InvalidArtifact, 'only a tools release'):
             index.add(github, value, FIRST[0], fetch=github.fetch, replace_current=True)
 
+    def test_older_tools_releases_are_replaced_by_the_current_one(self):
+        github = Releases(tools_release('a'), tools_release('b'), tools_release('c'))
+        value = {'schema': 1, 'flutter': {}}
+        a, b, c = ('tools-3.47.2-' + letter * 8 for letter in 'abc')
+        for tag in (a, b, c):
+            self.add(value, github, tag)
+        for tag, older in ((b, [a]), (c, [c]), (c, [b, 'tools-3.47.2-dddddddd'])):
+            with self.subTest(tag=tag, older=older), self.assertRaises(InvalidArtifact):
+                index.replace(value, tag, older)
+        releases = value['flutter']['3.47.2']['releases']
+        self.assertFalse(any('replaced_by' in row for row in releases.values()))
+        index.replace(value, c, [b])
+        self.assertEqual(releases[b]['replaced_by'], c)
+        self.assertNotIn('replaced_by', releases[a])
+        with self.assertRaisesRegex(InvalidArtifact, 'already replaced'):
+            index.replace(value, c, [b])
+
     def test_only_a_published_release_matching_its_manifest_is_listed(self):
         for bad in (release(*FIRST, draft=True), release(*FIRST, extra_asset=True),
                     release(*FIRST, file_digest='0' * 64), release(FIRST[0], SECOND[1])):

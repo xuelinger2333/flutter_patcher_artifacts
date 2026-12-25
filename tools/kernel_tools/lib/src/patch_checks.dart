@@ -269,13 +269,15 @@ List<Map<String, Object?>> inheritedCheck(
     Uri.base,
     component,
   );
-  final expanded = (jsonDecode(compilerInterface) as Map)['callable'] as List;
-  bool recorded(Member m) => expanded.any(
-    (r) =>
-        r['library'] == '${m.enclosingLibrary.importUri}' &&
-        r['class'] == m.enclosingClass?.name &&
-        r['member'] == m.name.text,
-  );
+  final expanded = {
+    for (final r in (jsonDecode(compilerInterface) as Map)['callable'] as List)
+      (r['library'], r['class'], r['member']),
+  };
+  bool recorded(Member m) => expanded.contains((
+    '${m.enclosingLibrary.importUri}',
+    m.enclosingClass?.name,
+    m.name.text,
+  ));
   bool exposed(Member m) =>
       spec.callable.contains(m) ||
       (!m.name.isPrivate &&

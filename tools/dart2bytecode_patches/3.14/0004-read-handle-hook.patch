@@ -1,0 +1,22 @@
+diff --git a/pkg/dart2bytecode/lib/object_table.dart b/pkg/dart2bytecode/lib/object_table.dart
+--- a/pkg/dart2bytecode/lib/object_table.dart
++++ b/pkg/dart2bytecode/lib/object_table.dart
+@@ -200,6 +200,10 @@
+ 
+   void writeContents(BufferedWriter writer);
+ 
++  // Called with every handle read, in the object table or inline: a decoded
++  // component itself lists only the shared ones.
++  static void Function(ObjectHandle handle)? onRead;
++
+   factory ObjectHandle._read(BufferedReader reader, int header) {
+     assert((header & referenceBit) == 0);
+     final ObjectKind kind = _getKindFromHeader(header);
+@@ -207,6 +211,7 @@
+     final obj = new ObjectHandle._empty(kind, flags);
+     obj.flags = flags;
+     obj.readContents(reader);
++    onRead?.call(obj);
+     return obj;
+   }
+ 

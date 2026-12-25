@@ -30,7 +30,8 @@ def exercise(dart, tool, flutter, baseline, work, *, packages=None, four_check_s
             '@pragma("vm:entry-point")\n@pragma("dyn-module:entry-point")\n'
             'Object? dynamicModuleEntrypoint() => <Object?>[1,7,"' + 'a' * 64 +
             '","' + tier + '",patchedMain,null];\n'
-            'void patchedMain() { print(const String.fromEnvironment("SMOKE_DEFINE", defaultValue: "smoke-undefined")); }\n')
+            'void patchedMain() { print(const String.fromEnvironment("SMOKE_DEFINE", defaultValue: "smoke-undefined")); }\n'
+            'void unusedByPatch() { print("smoke-unreachable"); }\n')
         request = work / f'{tier}-request.json'
         request.write_text(json.dumps({
             'tier': tier, 'emit': True, 'seq': 7, 'fingerprint': 'a' * 64, 'target_os': 'android',
@@ -50,6 +51,19 @@ def exercise(dart, tool, flutter, baseline, work, *, packages=None, four_check_s
         # The request's defines are the ones the module is compiled with.
         module = (work / f'{tier}.bc').read_bytes()
         assert b'smoke-defined' in module and b'smoke-undefined' not in module, 'environment_defines not applied'
+        # What no entry point reaches is left out.
+        assert 'skipped' not in report['shake'], report
+        assert b'smoke-unreachable' not in module, 'unreachable code written'
+        # Off by default; asked for, the module carries line tables.
+        lined = json.loads(request.read_text())
+        lined.update(source_positions=True, out=str(work / f'{tier}-lines.bc'))
+        lines = work / f'{tier}-lines-request.json'
+        lines.write_text(json.dumps(lined))
+        result = subprocess.run([str(dart), str(tool), 'compile-patch', '--request', str(lines)],
+                                text=True, capture_output=True, check=True)
+        with_lines = json.loads(result.stdout)
+        assert with_lines['bytes'] > report['bytes'], 'source_positions not applied'
+        assert 'skipped' not in with_lines['shake'], with_lines
         results[tier] = report
     bad = json.loads(request.read_text())
     bad['seq'] = 8

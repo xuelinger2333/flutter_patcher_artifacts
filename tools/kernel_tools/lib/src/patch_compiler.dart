@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:front_end/src/api_unstable/vm.dart';
 import 'package:vm/kernel_front_end.dart';
@@ -20,9 +21,10 @@ import 'package:_fe_analyzer_shared/src/messages/diagnostic_message.dart'
     show getMessageCharOffset;
 import 'patch_checks.dart';
 import 'interface_defaults.dart' show dynamicSelectors;
+import 'shake.dart';
 
 const patchUsage =
-    '  compile-patch --request <json>   (optional filesystem_scheme + filesystem_roots, environment_defines)\n';
+    '  compile-patch --request <json>   (optional filesystem_scheme + filesystem_roots, environment_defines, source_positions)\n';
 
 Future<Map<String, Object?>> compilePatch(List<String> args) async {
   if (args.length != 2 || args.first != '--request')
@@ -39,6 +41,8 @@ Future<Map<String, Object?>> compilePatch(List<String> args) async {
   if (targetOS != null && !['android', 'ios'].contains(targetOS))
     throw FormatException('Invalid target_os');
   final emit = req['emit'] == true;
+  // Line tables for stack traces; the source text itself is never embedded.
+  final sourcePositions = req['source_positions'] == true;
   // A multi-root file system makes module sources record virtual URIs, not
   // this run's work path: patches become reproducible and ship no local paths.
   // `packages` is then a URI under the scheme.
@@ -364,41 +368,50 @@ Future<Map<String, Object?>> compilePatch(List<String> args) async {
     ),
     false,
   );
-  final output = File(value('out'));
-  final sink = output.openWrite();
-  try {
+  final emitted = emitReachable(component, module, (libraries) {
+    final sink = _BytesSink();
     generateBytecode(
       component,
       sink,
-      libraries: module,
+      libraries: libraries,
       hierarchy: ClassHierarchy(component, core),
       coreTypes: core,
-      options: BytecodeOptions(emitSourcePositions: false),
+      options: BytecodeOptions(emitSourcePositions: sourcePositions),
       target: options.target!,
       extraLoadedLibraries: loadedLibraries,
     );
-  } finally {
-    await sink.close();
-  }
-  final decoded = bc.Component.read(
-    BufferedReader(LinkReader(), await output.readAsBytes()),
-  );
-  // The pinned reader exposes URI constants through a private handle class;
-  // inspect its string value, not its quoted debug representation.
-  final actual = decoded.libraries
-      .map((l) => (l.importUri as dynamic).value as String)
-      .toList();
-  if (decoded.dynModuleEntryPoint == null ||
-      actual.length != libraries.length ||
-      !actual.toSet().containsAll(libraries) ||
-      actual.any((uri) => !uri.startsWith(uriPrefix)) ||
-      decoded.sourcePositions.isNotEmpty) {
-    throw StateError('Emitted bytecode structure differs');
-  }
+    final bytes = sink.builder.takeBytes();
+    final decoded = bc.Component.read(BufferedReader(LinkReader(), bytes));
+    // The pinned reader exposes URI constants through a private handle class;
+    // inspect its string value, not its quoted debug representation.
+    final actual = decoded.libraries
+        .map((l) => (l.importUri as dynamic).value as String)
+        .toList();
+    if (decoded.dynModuleEntryPoint == null ||
+        actual.length != libraries.length ||
+        !actual.toSet().containsAll(libraries.map((l) => '${l.importUri}')) ||
+        actual.any((uri) => !uri.startsWith(uriPrefix)) ||
+        decoded.sourcePositions.isNotEmpty != sourcePositions) {
+      throw StateError('Emitted bytecode structure differs');
+    }
+    return (module: bytes, decoded: decoded);
+  });
+  await File(value('out')).writeAsBytes(emitted.module);
   return {
     'status': 'compiled',
     ...report,
-    'emitted_libraries': libraries,
-    'bytes': await output.length(),
+    'shake': emitted.report,
+    'emitted_libraries': [for (final l in emitted.libraries) '${l.importUri}'],
+    'bytes': emitted.module.length,
   };
+}
+
+class _BytesSink implements Sink<List<int>> {
+  final builder = BytesBuilder();
+
+  @override
+  void add(List<int> data) => builder.add(data);
+
+  @override
+  void close() {}
 }

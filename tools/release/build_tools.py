@@ -186,6 +186,7 @@ def build(args):
     run(dart, f'--packages={config}', package / 'test/entry_table_test.dart', cwd=package)
     run(dart, f'--packages={config}', package / 'test/ffi_check_test.dart', cwd=package)
     run(dart, f'--packages={config}', package / 'test/framework_partition_test.dart', cwd=package)
+    run(dart, f'--packages={config}', package / 'test/shake_test.dart', cwd=package)
     run(hosts.flutter_launcher(HOST, flutter), '--suppress-analytics', 'precache', '--android')
     fixtures = compile_fixtures(flutter, source)
     patches_record = [{'file': p.name, 'sha256': sha256(p)} for p in patches]

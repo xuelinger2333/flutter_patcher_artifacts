@@ -13,13 +13,11 @@ Implemented subcommands:
 - `bytecode`: forwards arguments to the patched dart2bytecode entry point.
 - `gen-protocol-interface --dill <linked-flutter.dill> --out <file>`.
 - `gen-platform-privates --platform <platform.dill> --out <file>`.
-- `gen-framework-partition --platform <platform.dill> --dill <linked-flutter.dill> --out <partition.json>` computes the deterministic host/carry split and the framework-reuse surface.
 - `extract-surface --dill --own --out-iface --out-trim-iface`: framework surface referenced by the app's own packages.
-- `merge-interface`: deterministic four-part union and separate trim interface; `--framework-reuse` adds the validated reuse surface.
+- `merge-interface`: deterministic four-part union and separate trim interface.
 - `resolve-interface-hints`: module-import-scoped, ambiguity-rejecting hint resolution.
 - `trim-interface`: pinned SDK trimmer for lean validation, bundled into the same dill.
-- `compile-baseline`, `inspect-build`, `compile-patch`, `check-allocations`,
-  `check-inherited` and `verify-structure`: see `--help`.
+- `compile-baseline`, `inspect-build` and `compile-patch`: see `--help`.
 
 The protocol definition is embedded in `generators/protocol_set/definitions.dart`.
 After editing its YAML source, maintainers run `embed_definitions.py`; CI checks

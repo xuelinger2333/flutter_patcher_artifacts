@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:crypto/crypto.dart';
 import 'package:front_end/src/api_unstable/vm.dart';
 import 'package:vm/kernel_front_end.dart';
 import 'package:vm/target_os.dart';
@@ -16,7 +15,6 @@ import 'package:dart2bytecode/declarations.dart' as bc;
 import 'package:kernel/kernel.dart';
 import 'package:kernel/class_hierarchy.dart';
 import 'package:kernel/core_types.dart';
-import 'package:yaml/yaml.dart';
 import 'package:_fe_analyzer_shared/src/messages/diagnostic_message.dart'
     show getMessageCharOffset;
 import 'patch_checks.dart';
@@ -127,48 +125,6 @@ Future<Map<String, Object?>> compilePatch(List<String> args) async {
       ))
     return {'status': 'compile_failed', 'diagnostics': diagnostics};
   final loadedLibraries = result.loadedLibraries.toSet();
-  Map<String, dynamic>? frameworkReuse;
-  final reuseRequest = req['framework_reuse'];
-  if (reuseRequest is Map && reuseRequest['enabled'] == true) {
-    final partitionPath = reuseRequest['partition'];
-    final carried = reuseRequest['carried'];
-    final packageName = reuseRequest['carry_package'];
-    if (partitionPath is! String ||
-        carried is! List ||
-        packageName is! String ||
-        packageName.isEmpty) {
-      throw const FormatException('Invalid framework reuse request');
-    }
-    final partition = loadYaml(await File(partitionPath).readAsString());
-    if (partition is! Map ||
-        partition['schema'] != 1 ||
-        partition['carry'] is! List ||
-        !Set<String>.from(
-          partition['carry'] as List,
-        ).containsAll((carried as List).whereType<String>())) {
-      throw const FormatException('Framework partition does not match request');
-    }
-    final requested = carried.cast<String>().toSet();
-    // Every original package:flutter library is host supplied, including the
-    // ones whose copies are carried: the carry copies live under the carry
-    // package and the barrel shims hide the originals, so an original that
-    // stayed in the module would only duplicate its carried copy. Originals
-    // stay in the component for name resolution and resolve through the
-    // validated dynamic interface.
-    for (final library in component.libraries) {
-      if ('${library.importUri}'.startsWith('package:flutter/')) {
-        loadedLibraries.add(library);
-      }
-    }
-    frameworkReuse = {
-      'enabled': true,
-      'partition_sha256': sha256
-          .convert(await File(partitionPath).readAsBytes())
-          .toString(),
-      'carried': requested.toList()..sort(),
-      'carry_package': packageName,
-    };
-  }
   final module = component.libraries
       .where((l) => !loadedLibraries.contains(l))
       .toList();
@@ -301,7 +257,6 @@ Future<Map<String, Object?>> compilePatch(List<String> args) async {
       for (final key in hostIcons.keys.toList()..sort()) hostIcons[key],
     ],
     'module_libraries': module.map((l) => l.importUri.toString()).toList(),
-    if (frameworkReuse != null) 'framework_reuse': frameworkReuse,
   };
   if (req['kernel_out'] is String)
     await writeComponentToBinary(component, req['kernel_out'] as String);

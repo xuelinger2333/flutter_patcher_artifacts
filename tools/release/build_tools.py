@@ -97,26 +97,6 @@ def compiler_smoke(dart, release, version, source, flutter, work):
         require(output.is_file() and output.stat().st_size > 0, 'Compiler smoke produced no bytecode')
 
 
-def partition_smoke(dart, release, version, flutter, fixtures, work):
-    """Partition generation is deterministic and structurally complete."""
-    import json
-    tool = release / names(version)['tools']
-    platform = flutter / 'bin/cache/artifacts/engine/common/flutter_patched_sdk_product/platform_strong.dill'
-    first = work / 'framework-partition-a.json'
-    second = work / 'framework-partition-b.json'
-    for output in (first, second):
-        run(dart, tool, 'gen-framework-partition', '--platform', platform,
-            '--dill', fixtures / 'shape1.dill', '--flutter-version', version,
-            '--out', output)
-    a, b = json.loads(first.read_text()), json.loads(second.read_text())
-    require(a == b, 'Framework partition output is not deterministic')
-    require(a['schema'] == 1 and isinstance(a['host'], list) and
-            isinstance(a['carry'], list) and isinstance(a['libraries'], list),
-            'Framework partition metadata is incomplete')
-    return {'schema': a['schema'], 'host': len(a['host']), 'carry': len(a['carry']),
-            'sha256': sha256(first)}
-
-
 def baseline_smoke(dart, tool, flutter, source, work):
     """Verify the CI-built dill can emit an unlinked application kernel."""
     fixtures = source / 'tools/kernel_tools/test/fixtures'
@@ -185,7 +165,6 @@ def build(args):
     run(dart, f'--packages={config}', package / 'test/patch_checks_test.dart', cwd=package)
     run(dart, f'--packages={config}', package / 'test/entry_table_test.dart', cwd=package)
     run(dart, f'--packages={config}', package / 'test/ffi_check_test.dart', cwd=package)
-    run(dart, f'--packages={config}', package / 'test/framework_partition_test.dart', cwd=package)
     run(dart, f'--packages={config}', package / 'test/shake_test.dart', cwd=package)
     run(hosts.flutter_launcher(HOST, flutter), '--suppress-analytics', 'precache', '--android')
     fixtures = compile_fixtures(flutter, source)
@@ -205,8 +184,6 @@ def build(args):
         smoke(dart, release, args.version)
         create(release, args.version, metadata, commit, pin['dart_commit'], patches_record)
     compare(work / 'first', work / 'second')
-    partition_verification = partition_smoke(dart, work / 'first', args.version,
-                                             flutter, fixtures, work)
     baseline_smoke(dart, work / 'first' / names(args.version)['tools'], flutter, source, work)
     from patch_smoke import exercise as exercise_patch
     patch_verification = exercise_patch(dart, work / 'first' / names(args.version)['tools'],
@@ -229,7 +206,6 @@ def build(args):
                'dart2bytecode_compilation': 'passed_aot_only_and_tfa', 'elapsed_seconds': elapsed,
                'builder_repo_commit': commit, 'flutter_version': args.version,
                'interfaces': interface_verification, 'patch': patch_verification,
-               'framework_partition': partition_verification,
                'fault_modules': read_json(work / 'fault-modules/modules.json')})
     shutil.copytree(work / 'first', output)
     print(f'TOOLS_RELEASE_READY: {output}; reproducibility check passed; {elapsed} seconds', flush=True)
